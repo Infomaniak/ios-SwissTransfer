@@ -20,6 +20,8 @@ appId: com.infomaniak.swisstransfer
 ---
 - launchApp:
     clearState: true 
+    arguments:
+          isUITest: "true"
 
 - runFlow: subflows/onboarding.yaml
 - runFlow: subflows/login.yaml
