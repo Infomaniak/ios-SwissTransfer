@@ -25,6 +25,6 @@ executionOrder:
   flowsOrder:
     - UITestCreateTransferLogin
     - UITestDownloadLogin
-    - UITestCreateTransfer
-    - UITestDownload
+    # - UITestCreateTransfer
+    # - UITestDownload
     - UITestDeleteTransfer

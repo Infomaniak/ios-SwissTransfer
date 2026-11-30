@@ -58,7 +58,13 @@ open class SwissTransferTargetAssembly {
     static let logger = Logger(category: "TargetAssembly")
 
     #if DEBUG
-    private static let apiEnvironment = ApiEnvironment.preprod
+    private static let apiEnvironment = {
+        if ProcessInfo.processInfo.arguments.contains("UI-Testing") {
+            return ApiEnvironment.prod
+        }
+
+        return ApiEnvironment.preprod
+    }
     #else
     private static let apiEnvironment = ApiEnvironment.prod
     #endif
