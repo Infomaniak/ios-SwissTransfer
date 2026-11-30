@@ -20,9 +20,10 @@ appId: com.infomaniak.swisstransfer
 ---
 - launchApp:
     clearState: true
-    
-- runFlow: subflows/onboarding.yaml
-- runFlow: subflows/login.yaml
+    arguments:
+      skipLogin: "true"
+      UITEST_TOKEN: ${MAESTRO_TOKEN}
+      UITEST_USER_ID: ${MAESTRO_USER_ID}
 - runScript: setFileName.js
 
 - runFlow: subflows/createSteps.yaml
