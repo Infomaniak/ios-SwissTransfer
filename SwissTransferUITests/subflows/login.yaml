@@ -43,11 +43,6 @@ appId: com.infomaniak.swisstransfer
 - tapOn: "Password *"
 - inputText: "${MAESTRO_PASSWORD}"
 
-- hideKeyboard
-
-- waitForAnimationToEnd:
-    timeout: 3000
-
 - runFlow:
     when:
       visible: "Password \\*"
