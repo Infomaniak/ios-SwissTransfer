@@ -17,27 +17,21 @@
  */
 
 import Foundation
-import InfomaniakDeviceCheck
 import STCore
 
 // The following objects should be Sendable as discussed with the KMP team.
 extension TransferUi: @retroactive @unchecked Sendable {}
 extension FileUi: @retroactive @unchecked Sendable {}
-extension NewUploadSession: @retroactive @unchecked Sendable {}
 
 extension TransferManager: @retroactive @unchecked Sendable {}
-extension UploadManager: @retroactive @unchecked Sendable {}
-extension UploadTokensManager: @retroactive @unchecked Sendable {}
 extension SharedApiUrlCreator: @retroactive @unchecked Sendable {}
 extension STCore.AccountManager: @retroactive @unchecked Sendable {}
-extension STNAuthorEmailToken: @retroactive @unchecked Sendable {}
 extension STNChunkEtag: @retroactive @unchecked Sendable {}
 extension UploadSessionRequest: @retroactive @unchecked Sendable {}
 
 @frozen public struct SendableUploadSession {
     public let uuid: String
     public let authorEmail: String
-    public let authorEmailToken: String?
     public let files: [SendableUploadFileSession]
     public let organizationAccountId: Int64?
 
@@ -45,36 +39,41 @@ extension UploadSessionRequest: @retroactive @unchecked Sendable {}
         case noLocalPathMatchingRemotePath(localPath: String, remotePath: String)
     }
 
-    /// V1 api models
-    init(uploadSession: any UploadSession) {
-        uuid = uploadSession.uuid
-        authorEmail = uploadSession.authorEmail
-        authorEmailToken = uploadSession.authorEmailToken
-        files = uploadSession.files.map { SendableUploadFileSession(uploadFileSession: $0) }
-        organizationAccountId = nil
-    }
-
-    /// V2 api models
-    init(transfer: STNTransferApi, authorEmail: String, organizationAccountId: Int64?, localFilePaths: Set<String>) throws {
+    /// - Parameter localFilePathsByRemotePath: Local file paths keyed by the remote path sent when creating the transfer
+    init(transfer: STNTransferApi,
+         authorEmail: String,
+         organizationAccountId: Int64?,
+         localFilePathsByRemotePath: [String: [String]]) throws {
         uuid = transfer.id
         self.authorEmail = authorEmail
-        authorEmailToken = nil
         self.organizationAccountId = organizationAccountId
 
-        var localFilePaths = localFilePaths
-        files = try transfer.files.map {
-            let remotePath = $0.path
-            guard let localPathIndex = localFilePaths.firstIndex(where: { $0.suffix(remotePath.count) == remotePath }) else {
+        var remainingLocalPaths = localFilePathsByRemotePath
+        files = try transfer.files.map { remoteFile in
+            let remotePath = remoteFile.path
+            guard let localPath = Self.popLocalPath(matching: remotePath, in: &remainingLocalPaths) else {
                 throw DomainError.noLocalPathMatchingRemotePath(
-                    localPath: localFilePaths.joined(separator: ", "),
-                    remotePath: $0.path
+                    localPath: remainingLocalPaths.values.joined().joined(separator: ", "),
+                    remotePath: remotePath
                 )
             }
-
-            let localPath = localFilePaths[localPathIndex]
-            localFilePaths.remove(at: localPathIndex)
-            return SendableUploadFileSession(transferFile: $0, localPath: localPath)
+            return SendableUploadFileSession(transferFile: remoteFile, localPath: localPath)
         }
+    }
+
+    private static func popLocalPath(matching remotePath: String,
+                                     in localPathsByRemotePath: inout [String: [String]]) -> String? {
+        if let localPath = localPathsByRemotePath[remotePath]?.popLast() {
+            return localPath
+        }
+
+        // Fallback in case the backend normalized the path: match whole path components only
+        let normalizedRemotePath = remotePath.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        for (key, localPaths) in localPathsByRemotePath {
+            guard let index = localPaths.firstIndex(where: { $0.hasSuffix("/\(normalizedRemotePath)") }) else { continue }
+            return localPathsByRemotePath[key]?.remove(at: index)
+        }
+        return nil
     }
 }
 
@@ -82,17 +81,6 @@ extension UploadSessionRequest: @retroactive @unchecked Sendable {}
     public let localPath: String
     public let remoteUploadFile: SendableRemoteUploadFile?
     public let size: Int64
-
-    init(uploadFileSession: any UploadFileSession) {
-        localPath = uploadFileSession.localPath
-        size = uploadFileSession.size
-
-        if let remoteUploadFile = uploadFileSession.remoteUploadFile {
-            self.remoteUploadFile = SendableRemoteUploadFile(remoteUploadFile: remoteUploadFile)
-        } else {
-            remoteUploadFile = nil
-        }
-    }
 
     init(transferFile: STNFileApi, localPath: String) {
         self.localPath = localPath
@@ -104,12 +92,4 @@ extension UploadSessionRequest: @retroactive @unchecked Sendable {}
 
 @frozen public struct SendableRemoteUploadFile {
     public let uuid: String
-
-    init(remoteUploadFile: any RemoteUploadFile) {
-        uuid = remoteUploadFile.uuid
-    }
-
-    init(uuid: String) {
-        self.uuid = uuid
-    }
 }

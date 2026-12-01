@@ -67,16 +67,18 @@ public final class UploadFile: Identifiable, Sendable {
     }
 }
 
-extension UploadFile: UploadFileSession {
-    public var localPath: String {
+public extension UploadFile {
+    var localPath: String {
         url.path(percentEncoded: false)
     }
 
-    public var name: String {
+    var name: String {
         url.lastPathComponent
     }
 
-    public var remoteUploadFile: (any RemoteUploadFile)? {
-        nil
+    /// Path relative to the upload directory, used as the remote file path to preserve folder structure
+    var remotePath: String {
+        guard let parentPath = path?.removingPercentEncoding ?? path else { return name }
+        return "\(parentPath)/\(name)"
     }
 }

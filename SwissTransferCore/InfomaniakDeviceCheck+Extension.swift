@@ -27,18 +27,18 @@ public struct STDeviceCheckError: Error, Sendable {
 }
 
 public extension InfomaniakDeviceCheck {
-    static func generateAttestationTokenForUploadContainer(sharedApiUrlCreator: SharedApiUrlCreator) async throws -> String {
+    static func generateAttestationToken(targetUrl: URL) async throws -> String {
         do {
             #if DEBUG
             let attestationToken = try await InfomaniakDeviceCheck(environment: .preprod).generateAttestationFor(
-                targetUrl: URL(string: sharedApiUrlCreator.createUploadContainerUrl)!,
+                targetUrl: targetUrl,
                 bundleId: Constants.bundleId,
                 bypassValidation: true
             )
             Logger.general.warning("Since this is a debug build, attestation token validation is bypassed")
             #else
             let attestationToken = try await InfomaniakDeviceCheck(environment: .prod).generateAttestationFor(
-                targetUrl: URL(string: sharedApiUrlCreator.createUploadContainerUrl)!,
+                targetUrl: targetUrl,
                 bundleId: Constants.bundleId,
                 bypassValidation: false
             )
@@ -47,5 +47,14 @@ public extension InfomaniakDeviceCheck {
         } catch {
             throw STDeviceCheckError(underlyingError: error)
         }
+    }
+}
+
+final class UploadAttestationTokenGenerator: NSObject, AttestationTokenGenerator, @unchecked Sendable {
+    func __generateAttestationToken(targetUrl: String) async throws -> String {
+        guard let url = URL(string: targetUrl) else {
+            throw URLError(.badURL)
+        }
+        return try await InfomaniakDeviceCheck.generateAttestationToken(targetUrl: url)
     }
 }
