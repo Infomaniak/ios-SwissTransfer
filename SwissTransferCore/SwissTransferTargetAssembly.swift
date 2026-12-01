@@ -59,7 +59,7 @@ open class SwissTransferTargetAssembly {
 
     #if DEBUG
     private static let apiEnvironment: InfomaniakCore.ApiEnvironment = {
-        if ProcessInfo.processInfo.arguments.contains("UI-Testing") {
+        if ProcessInfo.processInfo.arguments.contains("-isUITest") {
             return .prod
         }
 
