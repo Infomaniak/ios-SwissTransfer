@@ -82,9 +82,6 @@ public final class UploadBackendRouter: Sendable {
                 attestationTokenGenerator: attestationTokenGenerator
             )
         } catch {
-            if let deviceCheckError = attestationTokenGenerator.lastError {
-                throw deviceCheckError
-            }
             throw error
         }
 

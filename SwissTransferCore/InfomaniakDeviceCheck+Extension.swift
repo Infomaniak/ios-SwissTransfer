@@ -50,31 +50,11 @@ public extension InfomaniakDeviceCheck {
     }
 }
 
-/// Generates attestation tokens on demand for guest transfer creation.
-///
-/// Errors thrown back to Kotlin from this callback are not declared by `prepareTransfer` and would be fatal,
-/// so on failure we return an empty token (making the backend reject the request) and keep the underlying error
-/// to be rethrown by the caller.
 final class UploadAttestationTokenGenerator: NSObject, AttestationTokenGenerator, @unchecked Sendable {
-    private let lock = NSLock()
-    private var _lastError: STDeviceCheckError?
-
-    var lastError: STDeviceCheckError? {
-        lock.withLock { _lastError }
-    }
-
     func __generateAttestationToken(targetUrl: String) async throws -> String {
-        do {
-            guard let url = URL(string: targetUrl) else {
-                throw URLError(.badURL)
-            }
-            return try await InfomaniakDeviceCheck.generateAttestationToken(targetUrl: url)
-        } catch {
-            Logger.general.error("Error while generating attestation token: \(error)")
-            lock.withLock {
-                _lastError = (error as? STDeviceCheckError) ?? STDeviceCheckError(underlyingError: error)
-            }
-            return ""
+        guard let url = URL(string: targetUrl) else {
+            throw URLError(.badURL)
         }
+        return try await InfomaniakDeviceCheck.generateAttestationToken(targetUrl: url)
     }
 }
