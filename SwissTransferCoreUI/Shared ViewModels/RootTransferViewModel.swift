@@ -94,9 +94,8 @@ public final class RootTransferViewModel: ObservableObject {
 
     public func toUploadSessionRequest(_ newTransferFileManager: NewTransferFileManager,
                                        isGuest: Bool) -> UploadSessionRequest? {
-        guard let validityPeriod else { return nil }
-
-        guard let filesToUpload = try? newTransferFileManager.filesToUpload(),
+        guard let validityPeriod,
+              let filesToUpload = try? newTransferFileManager.filesToUpload(),
               !filesToUpload.isEmpty else {
             return nil
         }
@@ -122,7 +121,7 @@ public final class RootTransferViewModel: ObservableObject {
             languageCode: emailLanguage,
             filesMetadata: filesMetadata,
             recipientsEmails: Set(recipientsEmail),
-            organizationAccountId: selectedOrganizationId.map { KotlinLong(value: $0) }
+            organizationAccountId: KotlinLong(value: selectedOrganizationId)
         )
     }
 

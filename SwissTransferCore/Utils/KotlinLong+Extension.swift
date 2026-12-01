@@ -19,7 +19,7 @@
 import Foundation
 import STCore
 
-extension KotlinLong {
+public extension KotlinLong {
     convenience init?(value: Int64?) {
         guard let value else {
             return nil
