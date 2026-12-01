@@ -18,15 +18,14 @@
 
 appId: com.infomaniak.swisstransfer
 ---
+- waitForAnimationToEnd:
+    timeout: 5000
+
 - runFlow:
     when:
-      visible: "Start"
+      visible: "Login"
     commands:
-      - tapOn: "Start"
-
-- tapOn: "My Account"
-- tapOn: "Sign in"
-- tapOn: "Login"
+      - tapOn: "Login"
 
 - waitForAnimationToEnd:
     timeout: 5000
@@ -54,11 +53,3 @@ appId: com.infomaniak.swisstransfer
 - extendedWaitUntil:
     notVisible: "Password \\*"
     timeout: 30000
-
-- tapOn: "My Account"
-
-- extendedWaitUntil:
-    visible: "${MAESTRO_USER}"
-    timeout: 30000
-
-
