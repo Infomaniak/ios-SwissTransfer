@@ -29,7 +29,7 @@ appId: com.infomaniak.swisstransfer
     id: "PXGGridLayout-Info"
 - tapOn: "Done"
 
-- tapOn: "A message to pass on?"
+- tapOn: "Give a title to your transfer"
 - inputText: ${output.fileName}
 
 - scroll

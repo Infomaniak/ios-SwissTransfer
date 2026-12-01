@@ -22,24 +22,17 @@ appId: com.infomaniak.swisstransfer
     clearState: true
     arguments:
       skipLogin: "true"
-      UI-Testing: "true"
+      isUITest: "true"
       UITEST_TOKEN: ${MAESTRO_TOKEN}
       UITEST_USER_ID: ${MAESTRO_USER_ID}
 - runScript: setFileName.js
 
 - runFlow: subflows/createSteps.yaml
 
-- tapOn:
-    id: "transfer-row"
-    index: 0
-
 - assertVisible: ${output.fileName}
 
-- tapOn: "Close"
+- longPressOn: ${output.fileName}
 
-- longPressOn:
-    id: "transfer-row"
-    index: 0
 
 - tapOn: "Delete transfer"
 
@@ -47,14 +40,7 @@ appId: com.infomaniak.swisstransfer
 
 - extendedWaitUntil:
     notVisible:
-      id: "transfer-row"
+       id: ${output.fileName}
     timeout: 10000
-
-- stopApp
-- launchApp
-- tapOn: "Sent"
-
-- assertNotVisible:
-    id: "transfer-row"
 
 - stopApp

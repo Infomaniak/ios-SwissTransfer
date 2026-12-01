@@ -22,7 +22,7 @@ appId: com.infomaniak.swisstransfer
     clearState: true
     arguments:
       skipLogin: "true"
-      UI-Testing: "true"
+      isUITest: "true"
       UITEST_TOKEN: ${MAESTRO_TOKEN}
       UITEST_USER_ID: ${MAESTRO_USER_ID}
 - runScript: setFileName.js
