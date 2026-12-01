@@ -56,7 +56,7 @@ public struct SettingSelectableList<T: SettingSelectable>: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel(item.title)
                 .accessibilityAddTraits(.isButton)
-                .accessibilityIdentifier("\(String(describing: T.self))_\(item.matomoName)")
+                .accessibilityIdentifier("\(String(describing: T.self))_\(item.matomoNameValue)")
 
                 if item != items.last {
                     DividerView()
