@@ -106,7 +106,7 @@ public final class RootTransferViewModel: ObservableObject {
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
 
         let filesMetadata = filesToUpload.map {
-            FileToUploadMetadata(name: $0.name, size: $0.size, mimeType: $0.mimeType, localPath: $0.localPath)
+            FileToUploadMetadata(name: $0.remotePath, size: $0.size, mimeType: $0.mimeType, localPath: $0.localPath)
         }
 
         return UploadSessionRequest(

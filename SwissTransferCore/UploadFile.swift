@@ -75,4 +75,10 @@ public extension UploadFile {
     var name: String {
         url.lastPathComponent
     }
+
+    /// Path relative to the upload directory, used as the remote file path to preserve folder structure
+    var remotePath: String {
+        guard let parentPath = path?.removingPercentEncoding ?? path else { return name }
+        return "\(parentPath)/\(name)"
+    }
 }
