@@ -1,4 +1,4 @@
-- Choisissez la durée de disponibilité de chaque transfert lors de l’envoi, avec de nouvelles durées recommandées, dont 3 jours.
-- Les transferts reçus disposent désormais d’un menu pour les signaler ou les supprimer.
-- La suppression d’un transfert demande désormais une confirmation et interrompt les téléchargements en cours.
-- Affichage amélioré de la progression des transferts dans la Dynamic Island et les Activités en direct.
+- Les utilisateurs invités peuvent désormais envoyer des transferts via le parcours d’envoi mis à jour.
+- L’envoi distingue mieux les fichiers grâce à leur chemin complet, ce qui limite les confusions entre fichiers portant le même nom.
+- Le compte à rebours du code de vérification affiche maintenant les minutes et les secondes, avec des indications plus claires en cas de code expiré ou de problème de connexion.
+- Le néerlandais et le portugais sont désormais disponibles comme langues par défaut des e-mails de transfert.

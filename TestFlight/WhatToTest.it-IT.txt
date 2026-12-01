@@ -1,4 +1,4 @@
-- Scegli per quanto tempo ogni trasferimento resta disponibile al momento dell’invio, con nuove durate consigliate, tra cui 3 giorni.
-- I trasferimenti ricevuti ora hanno un menu per segnalarli o eliminarli.
-- L’eliminazione di un trasferimento ora richiede una conferma e interrompe i download in corso.
-- Visualizzazione migliorata dell’avanzamento dei trasferimenti nella Dynamic Island e nelle Attività in tempo reale.
+- Gli utenti ospiti possono ora inviare trasferimenti con il flusso di caricamento aggiornato.
+- Durante il caricamento, i file vengono distinti meglio in base al percorso completo, evitando confusioni tra file con lo stesso nome.
+- Il conto alla rovescia del codice di verifica mostra ora minuti e secondi, con indicazioni più chiare in caso di codice scaduto o problemi di connessione.
+- Olandese e portoghese sono ora disponibili come lingue predefinite per le e-mail di trasferimento.
