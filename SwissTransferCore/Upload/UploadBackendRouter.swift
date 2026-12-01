@@ -85,7 +85,8 @@ public final class UploadBackendRouter: Sendable {
             throw error
         }
 
-        let localFilePaths = Set(localUploadSession.filesMetadata.map { $0.localPath })
+        let localFilePathsByRemotePath = Dictionary(grouping: localUploadSession.filesMetadata, by: \.name)
+            .mapValues { $0.map(\.localPath) }
 
         try await sessionStore.remove(uuid: localSessionUUID)
 
@@ -93,7 +94,7 @@ public final class UploadBackendRouter: Sendable {
             transfer: transfer,
             authorEmail: localUploadSession.authorEmail,
             organizationAccountId: localUploadSession.organizationAccountId?.int64Value,
-            localFilePaths: localFilePaths
+            localFilePathsByRemotePath: localFilePathsByRemotePath
         )
     }
 

@@ -39,25 +39,41 @@ extension UploadSessionRequest: @retroactive @unchecked Sendable {}
         case noLocalPathMatchingRemotePath(localPath: String, remotePath: String)
     }
 
-    init(transfer: STNTransferApi, authorEmail: String, organizationAccountId: Int64?, localFilePaths: Set<String>) throws {
+    /// - Parameter localFilePathsByRemotePath: Local file paths keyed by the remote path sent when creating the transfer
+    init(transfer: STNTransferApi,
+         authorEmail: String,
+         organizationAccountId: Int64?,
+         localFilePathsByRemotePath: [String: [String]]) throws {
         uuid = transfer.id
         self.authorEmail = authorEmail
         self.organizationAccountId = organizationAccountId
 
-        var localFilePaths = localFilePaths
-        files = try transfer.files.map {
-            let remotePath = $0.path
-            guard let localPathIndex = localFilePaths.firstIndex(where: { $0.suffix(remotePath.count) == remotePath }) else {
+        var remainingLocalPaths = localFilePathsByRemotePath
+        files = try transfer.files.map { remoteFile in
+            let remotePath = remoteFile.path
+            guard let localPath = Self.popLocalPath(matching: remotePath, in: &remainingLocalPaths) else {
                 throw DomainError.noLocalPathMatchingRemotePath(
-                    localPath: localFilePaths.joined(separator: ", "),
-                    remotePath: $0.path
+                    localPath: remainingLocalPaths.values.joined().joined(separator: ", "),
+                    remotePath: remotePath
                 )
             }
-
-            let localPath = localFilePaths[localPathIndex]
-            localFilePaths.remove(at: localPathIndex)
-            return SendableUploadFileSession(transferFile: $0, localPath: localPath)
+            return SendableUploadFileSession(transferFile: remoteFile, localPath: localPath)
         }
+    }
+
+    private static func popLocalPath(matching remotePath: String,
+                                     in localPathsByRemotePath: inout [String: [String]]) -> String? {
+        if let localPath = localPathsByRemotePath[remotePath]?.popLast() {
+            return localPath
+        }
+
+        // Fallback in case the backend normalized the path: match whole path components only
+        let normalizedRemotePath = remotePath.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        for (key, localPaths) in localPathsByRemotePath {
+            guard let index = localPaths.firstIndex(where: { $0.hasSuffix("/\(normalizedRemotePath)") }) else { continue }
+            return localPathsByRemotePath[key]?.remove(at: index)
+        }
+        return nil
     }
 }
 
