@@ -1,4 +1,4 @@
-- Elige cuánto tiempo estará disponible cada transferencia al enviarla, con nuevas duraciones recomendadas, incluida la de 3 días.
-- Las transferencias recibidas ahora tienen un menú para denunciarlas o eliminarlas.
-- Eliminar una transferencia ahora requiere confirmación y detiene las descargas en curso.
-- Visualización mejorada del progreso de las transferencias en la Dynamic Island y las Actividades en directo.
+- Los usuarios invitados ahora pueden enviar transferencias con el flujo de carga actualizado.
+- La carga distingue mejor los archivos por su ruta completa para evitar confusiones entre archivos con el mismo nombre.
+- La cuenta atrás del código de verificación ahora muestra minutos y segundos, con indicaciones más claras si el código ha caducado o hay problemas de conexión.
+- El neerlandés y el portugués ya están disponibles como idiomas predeterminados para los correos de transferencia.

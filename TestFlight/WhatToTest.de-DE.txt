@@ -1,4 +1,4 @@
-- Wählen Sie beim Senden, wie lange jeder Transfer verfügbar bleibt – mit neuen empfohlenen Zeiträumen, darunter 3 Tage.
-- Empfangene Transfers haben jetzt ein Menü, um sie zu melden oder zu löschen.
-- Das Löschen eines Transfers erfordert jetzt eine Bestätigung und stoppt laufende Downloads.
-- Verbesserte Fortschrittsanzeige von Transfers in der Dynamic Island und in Live-Aktivitäten.
+- Gäste können Übertragungen jetzt über den aktualisierten Upload-Ablauf senden.
+- Beim Hochladen werden Dateien anhand ihres vollständigen Pfads besser unterschieden, sodass gleichnamige Dateien seltener verwechselt werden.
+- Der Countdown für den Bestätigungscode zeigt jetzt Minuten und Sekunden; bei abgelaufenen Codes oder Verbindungsproblemen gibt es klarere Hinweise.
+- Niederländisch und Portugiesisch stehen jetzt als Standardsprache für Transfer-E-Mails zur Verfügung.

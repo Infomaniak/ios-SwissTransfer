@@ -1,4 +1,4 @@
-- Choose how long each transfer stays available when sending, with new recommended durations including 3 days.
-- Received transfers now have a menu to report or delete them.
-- Deleting a transfer now asks for confirmation and stops any ongoing downloads.
-- Improved transfer progress display in the Dynamic Island and Live Activities.
+- Guest users can now send transfers through the updated upload flow.
+- Uploads better distinguish files by their full paths, helping prevent mix-ups between files with the same name.
+- The verification-code countdown now shows minutes and seconds, with clearer guidance for expired codes and connection issues.
+- Dutch and Portuguese are now available as default languages for transfer emails.
