@@ -149,8 +149,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Infomaniak/multiplatform-SwissTransfer",
       "state" : {
-        "revision" : "249df29829c06b6b395bcb9290a2cfb33e375acc",
-        "version" : "12.0.0"
+        "revision" : "c5777b5a2f957d7a6a689b0ccfca1a843673def0",
+        "version" : "12.1.0"
       }
     },
     {
