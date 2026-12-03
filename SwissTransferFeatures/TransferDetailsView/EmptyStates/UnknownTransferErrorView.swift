@@ -23,6 +23,8 @@ import SwissTransferCore
 import SwissTransferCoreUI
 
 struct UnknownTransferErrorView: View {
+    @Environment(\.dismiss) private var dismiss
+
     var body: some View {
         IllustrationAndTextView(
             image: STResourcesAsset.Images.ghostMagnifyingGlassQuestionMark.swiftUIImage,
@@ -34,6 +36,11 @@ struct UnknownTransferErrorView: View {
         .scrollableEmptyState()
         .appBackground()
         .stNavigationBarStyle()
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                ToolbarCloseButton(dismiss: dismiss)
+            }
+        }
         .matomoView(view: .unknownTransferError)
     }
 }
