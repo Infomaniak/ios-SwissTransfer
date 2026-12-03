@@ -80,8 +80,10 @@ public struct TransferDetailsRootView: View {
         NavigationStack(path: $router.path) {
             let transfer = viewModel.transfer
             switch viewModel.status {
-            case .ready, .unknown:
+            case .ready:
                 TransferDetailsView(transfer: transfer)
+            case .unknown:
+                UnknownTransferErrorView()
             case .expiredDate:
                 ExpiredTransferView(transfer: transfer, expirationType: .date(transfer?.expirationDate))
             case .expiredDownloadQuota:
