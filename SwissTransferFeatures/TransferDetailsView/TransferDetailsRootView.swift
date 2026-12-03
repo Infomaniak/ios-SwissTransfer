@@ -17,6 +17,7 @@
  */
 
 import InfomaniakDI
+import Sentry
 import STCore
 import SwiftUI
 import SwissTransferCore
@@ -43,10 +44,18 @@ final class TransferDetailsViewModel: ObservableObject {
 
         if let transfer {
             Task {
-                try? await transferManager.fetchTransfer(transferUUID: transfer.uuid)
+                do {
+                    try await transferManager.fetchTransfer(transferUUID: transfer.uuid)
+                } catch {
+                    handleTransferLoadingError(error)
+                }
             }
             Task {
-                try await observeTransfer(uuid: transfer.uuid)
+                do {
+                    try await observeTransfer(uuid: transfer.uuid)
+                } catch {
+                    handleTransferLoadingError(error)
+                }
             }
         }
     }
@@ -65,6 +74,12 @@ final class TransferDetailsViewModel: ObservableObject {
                 status = transferStatus
             }
         }
+    }
+    
+    private func handleTransferLoadingError(_ error: Error) {
+        guard !error.isKnownFetchTransferFailure else { return }
+        SentrySDK.capture(error: error)
+        status = .unknown
     }
 }
 
@@ -97,5 +112,16 @@ public struct TransferDetailsRootView: View {
             }
         }
         .environmentObject(router)
+    }
+}
+
+private extension Error {
+    var isKnownFetchTransferFailure: Bool {
+        let kotlinException = (self as NSError).kotlinException
+        return kotlinException is STNFetchTransferException.VirusCheckFetchTransferException
+            || kotlinException is STNFetchTransferException.VirusDetectedFetchTransferException
+            || kotlinException is STNFetchTransferException.ExpiredDateFetchTransferException
+            || kotlinException is STNFetchTransferException.NotFoundFetchTransferException
+            || kotlinException is STNDownloadQuotaExceededException
     }
 }
