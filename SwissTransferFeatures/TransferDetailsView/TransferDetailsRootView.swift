@@ -78,6 +78,10 @@ final class TransferDetailsViewModel: ObservableObject {
 
     private func handleTransferLoadingError(_ error: Error) {
         guard !error.isKnownFetchTransferFailure else { return }
+
+        let kotlinException = (error as NSError).kotlinException
+        guard !(kotlinException is STNNetworkException) else { return }
+
         SentrySDK.capture(error: error)
         status = .unknown
     }
