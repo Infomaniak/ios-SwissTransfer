@@ -75,7 +75,7 @@ final class TransferDetailsViewModel: ObservableObject {
             }
         }
     }
-    
+
     private func handleTransferLoadingError(_ error: Error) {
         guard !error.isKnownFetchTransferFailure else { return }
         SentrySDK.capture(error: error)
