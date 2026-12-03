@@ -100,6 +100,9 @@ public struct MainView: View {
         .sheet(item: $mainViewState.isShowingProtectedDeepLink) { identifiableURL in
             DeepLinkPasswordView(url: identifiableURL)
         }
+        .fullScreenCover(isPresented: $mainViewState.isShowingUnknownTransferError) {
+            UnknownTransferErrorView()
+        }
         .stCustomAlert(isPresented: $mainViewState.isShowingReviewAlert) {
             AskForReviewView(
                 appName: Constants.appName,

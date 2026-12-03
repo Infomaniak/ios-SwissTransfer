@@ -106,6 +106,7 @@ public final class MainViewState: ObservableObject {
 
     @ModalPublished public var isShowingUpdateAvailable = false
     @ModalPublished public var isShowingProtectedDeepLink: IdentifiableURL?
+    @ModalPublished public var isShowingUnknownTransferError = false
     @ModalPublished public var isShowingReviewAlert = false
     @ModalPublished public var isShowingDeleteTransferDeeplink: DeleteTransferLinkResult?
     @ModalPublished public var isShowingLoginView = false
@@ -193,23 +194,53 @@ public final class MainViewState: ObservableObject {
     }
 
     public func handleDeepLink(_ linkResult: UniversalLinkResult) {
+        isShowingUnknownTransferError = false
+
         switch linkResult.result {
         case .success(let transfer):
             selectedTransfer = .transfer(transfer)
-        case .failure(let error as NSError):
-            let kotlinException = error.kotlinException
-            if kotlinException is STNFetchTransferException.PasswordNeededFetchTransferException {
+        case .failure(let error):
+            switch DeepLinkFailure(error: error) {
+            case .passwordNeeded:
                 isShowingProtectedDeepLink = IdentifiableURL(url: linkResult.link)
-            } else if kotlinException is STNFetchTransferException.ExpiredDateFetchTransferException
-                || kotlinException is STNFetchTransferException.NotFoundFetchTransferException {
+            case .expiredOrNotFound:
                 selectedTransfer = .status(.expiredDate)
-            } else if kotlinException is STNDownloadQuotaExceededException {
+            case .downloadQuotaExceeded:
                 selectedTransfer = .status(.expiredDownloadQuota)
-            } else if kotlinException is STNFetchTransferException.VirusCheckFetchTransferException {
+            case .virusCheck:
                 selectedTransfer = .status(.waitVirusCheck)
-            } else if kotlinException is STNFetchTransferException.VirusDetectedFetchTransferException {
+            case .virusDetected:
                 selectedTransfer = .status(.virusDetected)
+            case .unknown:
+                isShowingUnknownTransferError = true
             }
+        }
+    }
+}
+
+enum DeepLinkFailure: Equatable {
+    case passwordNeeded
+    case expiredOrNotFound
+    case downloadQuotaExceeded
+    case virusCheck
+    case virusDetected
+    case unknown
+
+    init(error: Error) {
+        let kotlinException = (error as NSError).kotlinException
+        if kotlinException is STNFetchTransferException.PasswordNeededFetchTransferException {
+            self = .passwordNeeded
+        } else if kotlinException is STNFetchTransferException.ExpiredDateFetchTransferException
+            || kotlinException is STNFetchTransferException.NotFoundFetchTransferException {
+            self = .expiredOrNotFound
+        } else if kotlinException is STNDownloadQuotaExceededException {
+            self = .downloadQuotaExceeded
+        } else if kotlinException is STNFetchTransferException.VirusCheckFetchTransferException {
+            self = .virusCheck
+        } else if kotlinException is STNFetchTransferException.VirusDetectedFetchTransferException {
+            self = .virusDetected
+        } else {
+            self = .unknown
         }
     }
 }
