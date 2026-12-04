@@ -48,10 +48,23 @@ appId: com.infomaniak.swisstransfer
 - waitForAnimationToEnd:
     timeout: 3000
 
-- tapOn: "Available for"
+- retry:
+    maxRetries: 3
+    commands:
+      - runFlow:
+          when:
+            notVisible:
+              id: "ValidityPeriod_1day"
+          commands:
+            - swipe:
+                start: "50%, 25%"
+                end: "50%, 5%"
+            - tapOn: "Available for"
+      - extendedWaitUntil:
+          visible:
+            id: "ValidityPeriod_1day"
+          timeout: 4000
 
-- waitForAnimationToEnd:
-    timeout: 3000
 - tapOn:
     id: "ValidityPeriod_1day"
 
