@@ -78,7 +78,7 @@ public struct ValidityPeriodList: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel(period.title)
                 .accessibilityAddTraits(.isButton)
-                .accessibilityIdentifier("\(String(describing: ValidityPeriod.self))_\(period.matomoName)")
+                .accessibilityIdentifier("\(String(describing: ValidityPeriod.self))_\(period.matomoNameValue)")
 
                 if period != items.last {
                     DividerView()
