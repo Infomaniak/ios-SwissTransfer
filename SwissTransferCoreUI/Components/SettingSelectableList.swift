@@ -53,9 +53,6 @@ public struct SettingSelectableList<T: SettingSelectable>: View {
                 } label: {
                     SettingSelectableCell(item: item, selectedItem: selected)
                 }
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel(item.title)
-                .accessibilityAddTraits(.isButton)
                 .accessibilityIdentifier("\(String(describing: T.self))_\(item.matomoNameValue)")
 
                 if item != items.last {
