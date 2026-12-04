@@ -32,10 +32,21 @@ appId: com.infomaniak.swisstransfer
 - tapOn: "Give a title to your transfer"
 - inputText: ${output.fileName}
 
-- scroll
+- swipe:
+    start: "50%, 25%"
+    end: "50%, 5%"
 
-- scrollUntilVisible:
-    element: "Available for"
+- repeat:
+    times: 10
+    while:
+      notVisible: "Download limit"
+    commands:
+      - swipe:
+          start: "50%, 25%"
+          end: "50%, 5%"
+
+- waitForAnimationToEnd:
+    timeout: 3000
 
 - tapOn: "Available for"
 
