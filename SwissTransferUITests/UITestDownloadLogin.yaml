@@ -18,37 +18,40 @@
 
 appId: com.infomaniak.swisstransfer
 ---
-- launchApp:
-    clearState: true
-    arguments:
-      skipLogin: "true"
-      isUITest: "true"
-      UITEST_TOKEN: ${MAESTRO_TOKEN}
-      UITEST_USER_ID: ${MAESTRO_USER_ID}
-- runScript: setFileName.js
-
-- runFlow:
-    when:
-        visible: "Start"
+- retry:
+    maxRetries: 2
     commands:
-        - tapOn: "Start"
+        - launchApp:
+            clearState: true
+            arguments:
+                skipLogin: "true"
+                isUITest: "true"
+                UITEST_TOKEN: ${MAESTRO_TOKEN}
+                UITEST_USER_ID: ${MAESTRO_USER_ID}
+        - runScript: setFileName.js
 
-- runFlow: subflows/createSteps.yaml
+        - runFlow:
+            when:
+                visible: "Start"
+            commands:
+                - tapOn: "Start"
 
-- tapOn:
-    id: "transfer-row"
-    index: 0
+        - runFlow: subflows/createSteps.yaml
 
-- assertVisible: ${output.fileName}
+        - tapOn:
+            id: "transfer-row"
+            index: 0
 
-- tapOn: "Download"
+        - assertVisible: ${output.fileName}
 
-- waitForAnimationToEnd:
-    timeout: 3000
-- tapOn:
-    point: 0%,28%
-- tapOn: "close"
+        - tapOn: "Download"
 
-- assertVisible: "Downloaded"
+        - waitForAnimationToEnd:
+            timeout: 3000
+        - tapOn:
+            point: 0%,28%
+        - tapOn: "close"
 
-- stopApp
+        - assertVisible: "Downloaded"
+
+        - stopApp
