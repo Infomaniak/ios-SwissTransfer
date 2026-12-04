@@ -20,9 +20,20 @@ jobs:
         uses: jdx/mise-action@7e36c90d9ab29c415a2384db3006f3ec8a8cc654
         with:
           cache: false
+      - name: Verify Maestro installation
+        run: maestro --version
       - name: Generate
         run: tuist install && tuist generate
       - name: Check implicit imports
         run: tuist inspect dependencies --only implicit
       - name: Build
         run: tuist build --clean "SwissTransfer"
+      - name: Maestro UI tests
+        env:
+          SIMULATOR_MODEL: ${{ vars.LATEST_IPHONE_SIMULATOR }}
+          MAESTRO_TOKEN: ${{ secrets.UITEST_ACCOUNT_ACCESS_TOKEN }}
+          MAESTRO_USER_ID: ${{ secrets.UITEST_ACCOUNT_USER_ID }}
+          MAESTRO_USER: ${{ secrets.UITEST_ACCOUNT_EMAIL }}
+          MAESTRO_PASSWORD: ${{ secrets.UITEST_ACCOUNT_PASSWORD }}
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: 180000
+        run: bash Scripts/maestro_ui_tests.sh

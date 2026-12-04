@@ -58,9 +58,15 @@ open class SwissTransferTargetAssembly {
     static let logger = Logger(category: "TargetAssembly")
 
     #if DEBUG
-    private static let apiEnvironment = ApiEnvironment.preprod
+    private static let apiEnvironment: InfomaniakCore.ApiEnvironment = {
+        if ProcessInfo.processInfo.arguments.contains("-isUITest") {
+            return .prod
+        }
+
+        return .preprod
+    }()
     #else
-    private static let apiEnvironment = ApiEnvironment.prod
+    private static let apiEnvironment = InfomaniakCore.ApiEnvironment.prod
     #endif
     public static let loginConfig = InfomaniakLogin.Config(
         clientId: "17EE3471-9843-4FB9-AD95-CB8C41BAD624",
@@ -69,7 +75,7 @@ open class SwissTransferTargetAssembly {
     )
 
     public init() {
-        ApiEnvironment.current = Self.apiEnvironment
+        InfomaniakCore.ApiEnvironment.current = Self.apiEnvironment
         Self.setupDI()
     }
 

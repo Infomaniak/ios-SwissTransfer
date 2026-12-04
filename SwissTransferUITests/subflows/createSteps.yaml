@@ -1,0 +1,82 @@
+#
+# Infomaniak SwissTransfer - iOS App
+# Copyright (C) 2026 Infomaniak Network SA
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+#
+
+appId: com.infomaniak.swisstransfer
+---
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: "Sent"
+- tapOn: "New transfer"
+- tapOn: "Photo and video gallery"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "PXGGridLayout-Info"
+- tapOn: "Done"
+
+- tapOn: "Give a title to your transfer"
+- inputText: ${output.fileName}
+
+- swipe:
+    start: "50%, 25%"
+    end: "50%, 5%"
+
+- repeat:
+    times: 10
+    while:
+      notVisible: "Download limit"
+    commands:
+      - swipe:
+          start: "50%, 25%"
+          end: "50%, 5%"
+
+- waitForAnimationToEnd:
+    timeout: 3000
+
+- retry:
+    maxRetries: 3
+    commands:
+      - runFlow:
+          when:
+            notVisible:
+              id: "ValidityPeriod_1day"
+          commands:
+            - swipe:
+                start: "50%, 25%"
+                end: "50%, 5%"
+            - tapOn: "Available for"
+      - extendedWaitUntil:
+          visible:
+            id: "ValidityPeriod_1day"
+          timeout: 4000
+
+- tapOn:
+    id: "ValidityPeriod_1day"
+
+- tapOn: "Send"
+
+- extendedWaitUntil:
+    visible: "Finish"
+    timeout: 120000
+- tapOn: "Finish"
+
+- runFlow:
+    when:
+      visible: "Do you like SwissTransfer?"
+    commands:
+      - tapOn: "No"

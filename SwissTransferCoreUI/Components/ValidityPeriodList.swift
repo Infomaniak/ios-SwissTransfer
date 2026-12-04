@@ -75,6 +75,7 @@ public struct ValidityPeriodList: View {
                 } label: {
                     SettingSelectableCell(item: period, selectedItem: selected)
                 }
+                .accessibilityIdentifier("\(String(describing: ValidityPeriod.self))_\(period.matomoNameValue)")
 
                 if period != items.last {
                     DividerView()
