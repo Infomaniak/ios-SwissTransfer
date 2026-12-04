@@ -137,8 +137,6 @@ public struct PreloadingView: View {
     }
 
     #if DEBUG
-    /// Maestro launches the app with `-skipLogin true -UITEST_TOKEN <token> -UITEST_USER_ID <id>`
-    /// to start already logged in with the test account, skipping onboarding and the web login.
     private func skipLoginForUITests() async -> Bool {
         let arguments = ProcessInfo.processInfo.arguments
 

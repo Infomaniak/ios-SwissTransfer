@@ -376,6 +376,5 @@ let project = Project(
                 ],
                 settings: .settings(base: Constants.baseSettings))
     ],
-    fileHeaderTemplate: .file("file-header-template.txt"),
-    additionalFiles: [.folderReference(path: "SwissTransferUITests")]
+    fileHeaderTemplate: .file("file-header-template.txt")
 )
