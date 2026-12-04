@@ -31,6 +31,9 @@ final class TransferDetailsViewModel: ObservableObject {
     private let transferManager: TransferManager
 
     private var flow: (any AsyncSequence)?
+    private var fetchTask: Task<Void, Never>?
+    private var observeTask: Task<Void, Never>?
+    private var didFailToLoad = false
 
     init(data: TransferData, transferManager: TransferManager) {
         self.transferManager = transferManager
@@ -43,14 +46,14 @@ final class TransferDetailsViewModel: ObservableObject {
         }
 
         if let transfer {
-            Task {
+            fetchTask = Task {
                 do {
                     try await transferManager.fetchTransfer(transferUUID: transfer.uuid)
                 } catch {
                     handleTransferLoadingError(error)
                 }
             }
-            Task {
+            observeTask = Task {
                 do {
                     try await observeTransfer(uuid: transfer.uuid)
                 } catch {
@@ -77,10 +80,15 @@ final class TransferDetailsViewModel: ObservableObject {
     }
 
     private func handleTransferLoadingError(_ error: Error) {
-        guard !error.isKnownFetchTransferFailure else { return }
+        guard !didFailToLoad else { return }
 
         let kotlinException = (error as NSError).kotlinException
-        guard !(kotlinException is STNNetworkException) else { return }
+        guard !(error is CancellationError),
+              !(kotlinException is STNNetworkException) else { return }
+
+        didFailToLoad = true
+        fetchTask?.cancel()
+        observeTask?.cancel()
 
         SentrySDK.capture(error: error)
         status = .unknown
@@ -116,16 +124,5 @@ public struct TransferDetailsRootView: View {
             }
         }
         .environmentObject(router)
-    }
-}
-
-private extension Error {
-    var isKnownFetchTransferFailure: Bool {
-        let kotlinException = (self as NSError).kotlinException
-        return kotlinException is STNFetchTransferException.VirusCheckFetchTransferException
-            || kotlinException is STNFetchTransferException.VirusDetectedFetchTransferException
-            || kotlinException is STNFetchTransferException.ExpiredDateFetchTransferException
-            || kotlinException is STNFetchTransferException.NotFoundFetchTransferException
-            || kotlinException is STNDownloadQuotaExceededException
     }
 }
