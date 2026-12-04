@@ -16,10 +16,8 @@
  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import STCore
 import STResources
 import SwiftUI
-import SwissTransferCore
 import SwissTransferCoreUI
 
 struct UnknownTransferErrorView: View {
