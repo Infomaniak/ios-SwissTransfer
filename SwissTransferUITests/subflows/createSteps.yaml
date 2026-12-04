@@ -53,7 +53,7 @@ appId: com.infomaniak.swisstransfer
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
-    id: "ValidityPeriod_oneDay"
+    id: "ValidityPeriod_1day"
 
 - tapOn: "Send"
 
