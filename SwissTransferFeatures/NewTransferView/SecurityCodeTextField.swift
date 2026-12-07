@@ -37,64 +37,71 @@ struct SecurityCodeTextField: View {
     let completion: (String) -> Void
 
     var body: some View {
-        HStack {
-            ForEach(fields.indices, id: \.self) { index in
-                TextField("", text: $fields[index])
-                    .textFieldStyle(SecurityCodeTextFieldStyle(borderColor: error == nil ? .ST.cardBorder : .ST.error))
-                    .textContentType(.oneTimeCode)
-                    .frame(maxWidth: .infinity)
-                    .onTapGesture {
-                        focusedField = index
-                    }
-                    .focused($focusedField, equals: index)
-                    .onChange(of: fields[index]) { value in
-                        guard !value.isEmpty else { return }
-                        let trimmedValue = value.trimmingCharacters(in: .whitespacesAndNewlines)
-
-                        withAnimation {
-                            error = nil
+        VStack(spacing: IKPadding.medium) {
+            HStack {
+                ForEach(fields.indices, id: \.self) { index in
+                    TextField("", text: $fields[index])
+                        .textFieldStyle(SecurityCodeTextFieldStyle(borderColor: error == nil ? .ST.cardBorder : .ST.error))
+                        .textContentType(.oneTimeCode)
+                        .frame(maxWidth: .infinity)
+                        .onTapGesture {
+                            focusedField = index
                         }
+                        .focused($focusedField, equals: index)
+                        .onChange(of: fields[index]) { value in
+                            guard !value.isEmpty else { return }
+                            let trimmedValue = value.trimmingCharacters(in: .whitespacesAndNewlines)
 
-                        if trimmedValue.count > 1 {
-                            if trimmedValue.count == fields.count {
-                                for (index, element) in trimmedValue.enumerated() {
-                                    fields[index] = String(element)
-                                }
-
-                                // iOS focuses next field by default. We have to wait for next runloop to defocus.
-                                Task { @MainActor in
-                                    focusedField = nil
-                                }
-                            } else {
-                                let firstElement = String(Array(trimmedValue)[0])
-                                fields[index] = firstElement
+                            withAnimation {
+                                error = nil
                             }
-                        }
 
-                        if index == fields.count - 1 {
-                            focusedField = nil
-                            completion(fields.joined())
-                            return
-                        }
+                            if trimmedValue.count > 1 {
+                                if trimmedValue.count == fields.count {
+                                    for (index, element) in trimmedValue.enumerated() {
+                                        fields[index] = String(element)
+                                    }
 
-                        focusedField? += 1
-                    }
+                                    // iOS focuses next field by default. We have to wait for next runloop to defocus.
+                                    Task { @MainActor in
+                                        focusedField = nil
+                                    }
+                                } else {
+                                    let firstElement = String(Array(trimmedValue)[0])
+                                    fields[index] = firstElement
+                                }
+                            }
+
+                            if index == fields.count - 1 {
+                                focusedField = nil
+                                completion(fields.joined().uppercased())
+                                return
+                            }
+
+                            focusedField? += 1
+                        }
+                }
+            }
+
+            PasteButton(payloadType: String.self) { strings in
+                Task { @MainActor in
+                    pasteCode(from: strings)
+                }
             }
         }
         .font(.ST.body)
-        .onAppear(perform: checkClipboardForCode)
-        .sceneLifecycle(willEnterForeground: checkClipboardForCode)
     }
 
-    private func checkClipboardForCode() {
-        Task {
-            let detectedPatterns = try await UIPasteboard.general.detectedPatterns(for: [\.number])
+    private func pasteCode(from strings: [String]) {
+        guard let code = strings
+            .map({ $0.trimmingCharacters(in: .whitespacesAndNewlines) })
+            .first(where: isValidCode) else { return }
 
-            guard detectedPatterns.contains(\.number),
-                  let possibleOTPCode = UIPasteboard.general.strings?.first(where: { $0.count == 6 }) else { return }
+        fields = code.uppercased().map { String($0) }
+    }
 
-            fields = possibleOTPCode.map { String($0) }
-        }
+    private func isValidCode(_ code: String) -> Bool {
+        return code.count == fields.count && code.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber) }
     }
 }
 
@@ -109,7 +116,9 @@ struct SecurityCodeTextFieldStyle: TextFieldStyle {
     // periphery:ignore - Protocol uses private symbol
     func _body(configuration: TextField<Self._Label>) -> some View {
         configuration
-            .keyboardType(.numberPad)
+            .keyboardType(.asciiCapable)
+            .textInputAutocapitalization(.characters)
+            .autocorrectionDisabled()
             .multilineTextAlignment(.center)
             .overlay {
                 RoundedRectangle(cornerRadius: IKRadius.small)
