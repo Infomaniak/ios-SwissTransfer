@@ -49,7 +49,7 @@ let package = Package(
         .package(url: "https://github.com/getsentry/sentry-cocoa", .upToNextMajor(from: "9.8.0")),
         .package(url: "https://github.com/Infomaniak/ios-bug-tracker", .upToNextMajor(from: "23.0.0")),
         .package(url: "https://github.com/Infomaniak/ios-core", .upToNextMajor(from: "22.0.0")),
-        .package(url: "https://github.com/Infomaniak/ios-core-ui", .upToNextMajor(from: "30.0.0")),
+        .package(url: "https://github.com/Infomaniak/ios-core-ui", branch: "copilot/shared-logout-alert"),
         .package(url: "https://github.com/Infomaniak/ios-core-uikit", .upToNextMajor(from: "6.0.0")),
         .package(url: "https://github.com/Infomaniak/ios-device-check", .upToNextMajor(from: "1.1.1")),
         .package(url: "https://github.com/Infomaniak/ios-features", .upToNextMajor(from: "14.0.0")),
