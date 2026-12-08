@@ -41,8 +41,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Infomaniak/ios-core-ui",
       "state" : {
-        "revision" : "608c8ce38889be456904c84c9e118dad64498928",
-        "version" : "30.0.0"
+        "branch" : "copilot/shared-logout-alert",
+        "revision" : "d6513878d629e99de5271070ab12fb0aa5e2348d"
       }
     },
     {
