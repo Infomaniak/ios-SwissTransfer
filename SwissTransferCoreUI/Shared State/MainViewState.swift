@@ -209,6 +209,8 @@ public final class MainViewState: ObservableObject {
                 selectedTransfer = .status(.waitVirusCheck)
             } else if kotlinException is STNFetchTransferException.VirusDetectedFetchTransferException {
                 selectedTransfer = .status(.virusDetected)
+            } else {
+                selectedTransfer = .status(.unknown)
             }
         }
     }

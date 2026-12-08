@@ -17,6 +17,7 @@
  */
 
 import InfomaniakDI
+import Sentry
 import STCore
 import SwiftUI
 import SwissTransferCore
@@ -30,6 +31,9 @@ final class TransferDetailsViewModel: ObservableObject {
     private let transferManager: TransferManager
 
     private var flow: (any AsyncSequence)?
+    private var fetchTask: Task<Void, Never>?
+    private var observeTask: Task<Void, Never>?
+    private var didFailToLoad = false
 
     init(data: TransferData, transferManager: TransferManager) {
         self.transferManager = transferManager
@@ -42,11 +46,19 @@ final class TransferDetailsViewModel: ObservableObject {
         }
 
         if let transfer {
-            Task {
-                try? await transferManager.fetchTransfer(transferUUID: transfer.uuid)
+            fetchTask = Task {
+                do {
+                    try await transferManager.fetchTransfer(transferUUID: transfer.uuid)
+                } catch {
+                    handleTransferLoadingError(error)
+                }
             }
-            Task {
-                try await observeTransfer(uuid: transfer.uuid)
+            observeTask = Task {
+                do {
+                    try await observeTransfer(uuid: transfer.uuid)
+                } catch {
+                    handleTransferLoadingError(error)
+                }
             }
         }
     }
@@ -66,6 +78,21 @@ final class TransferDetailsViewModel: ObservableObject {
             }
         }
     }
+
+    private func handleTransferLoadingError(_ error: Error) {
+        guard !didFailToLoad else { return }
+
+        let kotlinException = (error as NSError).kotlinException
+        guard !(error is CancellationError),
+              !(kotlinException is STNNetworkException) else { return }
+
+        didFailToLoad = true
+        fetchTask?.cancel()
+        observeTask?.cancel()
+
+        SentrySDK.capture(error: error)
+        status = .unknown
+    }
 }
 
 public struct TransferDetailsRootView: View {
@@ -80,8 +107,10 @@ public struct TransferDetailsRootView: View {
         NavigationStack(path: $router.path) {
             let transfer = viewModel.transfer
             switch viewModel.status {
-            case .ready, .unknown:
+            case .ready:
                 TransferDetailsView(transfer: transfer)
+            case .unknown:
+                UnknownTransferErrorView()
             case .expiredDate:
                 ExpiredTransferView(transfer: transfer, expirationType: .date(transfer?.expirationDate))
             case .expiredDownloadQuota:
