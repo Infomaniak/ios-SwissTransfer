@@ -20,6 +20,7 @@ import DesignSystem
 import InfomaniakBugTracker
 import InfomaniakCore
 import InfomaniakCoreCommonUI
+import InfomaniakCoreSwiftUI
 import InfomaniakCoreUIResources
 import InfomaniakDI
 import STOnboardingView
@@ -111,8 +112,8 @@ public struct AccountView: View {
                             leadingIcon: STResourcesAsset.Images.logout
                         )
                     }
-                    .stCustomAlert(isPresented: $isShowingLogoutView) {
-                        LogoutConfirmationView(user: currentUser)
+                    .logoutAlert(isPresented: $isShowingLogoutView, email: currentUser.email) {
+                        await logout(userId: currentUser.id)
                     }
                     .settingsCell()
                 }
@@ -200,6 +201,15 @@ public struct AccountView: View {
         .appBackground()
         .fullScreenCover(isPresented: $mainViewState.isShowingLoginView) {
             SingleOnboardingView()
+        }
+    }
+
+    private func logout(userId: Int) async {
+        @InjectService var accountManager: AccountManager
+
+        await accountManager.removeTokenAndAccountFor(userId: userId)
+        if let nextUserId = tokenStore.getAllTokens().first?.key {
+            await accountManager.switchUser(newCurrentUserId: nextUserId)
         }
     }
 }

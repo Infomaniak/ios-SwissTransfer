@@ -41,8 +41,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Infomaniak/ios-core-ui",
       "state" : {
-        "revision" : "608c8ce38889be456904c84c9e118dad64498928",
-        "version" : "30.0.0"
+        "revision" : "e10a67825722156f6453e67859f572dfe7bac445",
+        "version" : "30.2.0"
       }
     },
     {
