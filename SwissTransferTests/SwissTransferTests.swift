@@ -17,6 +17,7 @@
  */
 
 import Foundation
+@preconcurrency import STCore
 @testable import SwissTransferCoreUI
 import XCTest
 
@@ -99,5 +100,18 @@ final class SwissTransferTests: XCTestCase {
         let tmpRoot = try URL.appGroupTmpDirectory()
         let values = try tmpRoot.resourceValues(forKeys: [.isExcludedFromBackupKey])
         XCTAssertTrue(values.isExcludedFromBackup == true)
+    }
+
+    func testUnexpectedDeepLinkErrorIsUnknownFailure() {
+        XCTAssertEqual(DeepLinkFailure(error: URLError(.notConnectedToInternet)), .unknown)
+        XCTAssertEqual(DeepLinkFailure(error: NSError(domain: "test", code: 1)), .unknown)
+    }
+
+    func testRecognizedDeepLinkErrorsAreNotUnknownFailure() {
+        let passwordError = STNFetchTransferException.PasswordNeededFetchTransferException(requestContextId: "test")
+        let notFoundError = STNFetchTransferException.NotFoundFetchTransferException(requestContextId: "test")
+
+        XCTAssertEqual(DeepLinkFailure(error: passwordError.asError()), .passwordNeeded)
+        XCTAssertEqual(DeepLinkFailure(error: notFoundError.asError()), .expiredOrNotFound)
     }
 }
