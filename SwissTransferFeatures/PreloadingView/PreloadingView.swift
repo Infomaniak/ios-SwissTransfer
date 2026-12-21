@@ -21,6 +21,7 @@ import InfomaniakCore
 import InfomaniakCoreCommonUI
 import InfomaniakCoreSwiftUI
 import InfomaniakDI
+import InfomaniakLogin
 import STResources
 import SwiftUI
 import SwissTransferCore
@@ -79,6 +80,9 @@ public struct PreloadingView: View {
                 .padding(.bottom, value: .medium)
         }
         .task {
+            #if DEBUG
+            if await skipLoginForUITests() { return }
+            #endif
             guard !appLaunchCounter.isFirstLaunch else {
                 tokenStore.removeAllTokens()
                 appLaunchCounter.increase()
@@ -131,6 +135,56 @@ public struct PreloadingView: View {
             }
         }
     }
+
+    #if DEBUG
+    private func skipLoginForUITests() async -> Bool {
+        let arguments = ProcessInfo.processInfo.arguments
+
+        func value(for key: String) -> String? {
+            guard let index = arguments.firstIndex(of: "-\(key)"),
+                  arguments.indices.contains(index + 1) else {
+                return nil
+            }
+            return arguments[index + 1]
+        }
+
+        guard value(for: "skipLogin") == "true",
+              let token = value(for: "UITEST_TOKEN"),
+              let userIdString = value(for: "UITEST_USER_ID"),
+              let userId = Int(userIdString) else {
+            return false
+        }
+
+        tokenStore.removeAllTokens()
+        let testToken = ApiToken(accessToken: token,
+                                 expiresIn: Int.max,
+                                 refreshToken: "",
+                                 scope: "",
+                                 tokenType: "",
+                                 userId: userId,
+                                 expirationDate: Date(timeIntervalSinceNow: TimeInterval(Int.max)))
+
+        do {
+            try await accountManager.createAccount(token: testToken)
+        } catch {
+            return false
+        }
+
+        if let userSession = await accountManager.getCurrentUserSession() {
+            rootViewState.state = .mainView(
+                MainViewState(
+                    swissTransferManager: userSession.swissTransferManager,
+                    uploadBackendRouter: UploadBackendRouter(
+                        currentUser: userSession.userProfile,
+                        swissTransferManager: userSession.swissTransferManager
+                    )
+                ),
+                userSession
+            )
+        }
+        return true
+    }
+    #endif
 }
 
 #Preview {
