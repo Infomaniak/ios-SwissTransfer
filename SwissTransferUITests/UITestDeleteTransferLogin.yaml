@@ -41,8 +41,7 @@ appId: com.infomaniak.swisstransfer
       - tapOn: "Yes, delete"
 
       - extendedWaitUntil:
-          notVisible:
-            id: ${output.fileName}
+          notVisible: ${output.fileName}
           timeout: 10000
 
       - stopApp
