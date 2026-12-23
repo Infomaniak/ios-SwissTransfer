@@ -202,6 +202,7 @@ public struct AccountView: View {
         .fullScreenCover(isPresented: $mainViewState.isShowingLoginView) {
             SingleOnboardingView()
         }
+        .matomoView(view: .myAccount)
     }
 
     private func logout(userId: Int) async {
